@@ -1,0 +1,14 @@
+RDKit.js official distribution (@rdkit/rdkit 2026.3.6; runtime 2026.03.6)
+https://www.rdkitjs.com/
+https://github.com/rdkit/rdkit-js
+https://github.com/rdkit/rdkit/tree/Release_2026_03_6
+https://registry.npmjs.org/@rdkit/rdkit/-/rdkit-2026.3.6.tgz
+
+RDKit_minimal.js and RDKit_minimal.wasm are unchanged package assets.
+npm sha512 integrity: sha512-JkMi2PfVjRFuy3ZCDAoTUJeTGyNsgtmq4hDUduLnnbobxsOfSydfpa6lhZGYYaisfMSEAgE1iAT95W4ZsUCMrA==
+SHA256 RDKit_minimal.js: 25ea1529b8eeb106ac1f3acb7c5d338a90533248c6223614574fefd14fee772f
+SHA256 RDKit_minimal.wasm: f5981af4cf5bdcef861ffdf7410330bf9887f1195e39fbf9901b3a2f134ace2e
+The JavaScript project specifies BSD 3-Clause (same as RDKit):
+https://github.com/rdkit/rdkit-js#license
+RDKit-LICENSE.txt is the corresponding release license:
+https://raw.githubusercontent.com/rdkit/rdkit/Release_2026_03_6/license.txt

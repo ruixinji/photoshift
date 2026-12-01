@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b46">
+  <meta name="description" content="Compare the predicted UV disappearance rate constants of a molecule and its halogen-substituted analogue.">
+  <title>PhotoShift · 光解速率预测工作台</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main" class="skip-link" data-i18n="skip">跳至预测工作台</a>
+  <header class="topbar">
+    <div class="nav-inner">
+      <a href="#main" class="brand" aria-label="PhotoShift"><img src="./favicon.svg" alt="" width="34" height="34"><span>PhotoShift</span></a>
+      <nav class="nav-links" aria-label="Navigation">
+        <a class="nav-current" href="#main" aria-current="page" data-i18n="navBench">预测工作台</a>
+        <button id="open-model" type="button" data-i18n="modelInfo">模型与验证</button>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" id="language-toggle" class="nav-action" aria-label="Switch language"><span data-icon="globe"></span><span id="language-name">EN</span></button>
+        <a class="source-link" id="source-download" href="./photoshift-source.zip" download><span data-icon="code"></span><span data-i18n="source">源代码</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="page">
+    <section class="workspace-heading">
+      <div><h1 data-i18n="title">光解速率预测工作台</h1><p data-i18n="subtitle">在相同 UV 工况下，比较母体与卤代物的消失速率。</p></div>
+      <div class="example-picker">
+        <span class="example-symbol" data-icon="book"></span>
+        <div><label for="example-select" data-i18n="examples">载入示例</label><select id="example-select">
+          <option value="benzoate" data-i18n="exampleBenzo">苯甲酸 · 对位氯代</option>
+          <option value="phenol" data-i18n="examplePhenol">苯酚 · 对位溴代</option>
+          <option value="ethyl" data-i18n="exampleEthyl">乙苯 · 侧链氟代</option>
+          <option value="custom" disabled data-i18n="custom">自定义结构与工况</option>
+        </select></div>
+      </div>
+    </section>
+    <div class="work-grid">
+      <div class="input-column">
+        <section class="card structure-card" aria-labelledby="design-title">
+          <div class="card-heading"><div class="section-icon" data-icon="network"></div><h2 id="design-title" data-i18n="design">分子取代</h2></div>
+          <label for="smiles-input" class="field-label"><span data-i18n="parentSmiles">母体 SMILES</span></label>
+          <form id="structure-form" novalidate>
+            <div class="input-action">
+              <input id="smiles-input" name="smiles" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="2600" value="O=C(O)c1ccccc1" aria-describedby="structure-message">
+              <button class="primary-btn" id="parse-smiles" type="submit" data-i18n="applyStructure">解析结构</button>
+            </div>
+          </form>
+          <p id="structure-message" class="field-message" role="status" aria-live="polite" hidden></p>
+          <div class="mol-comparison">
+            <div class="mol-card parent-panel">
+              <div class="mol-caption"><span class="series-dot blue"></span><span data-i18n="parent">母体</span><span class="formula" id="parent-formula"></span></div>
+              <div class="molecule" id="parent-structure" aria-label="Parent structure"></div>
+            </div>
+            <div class="reaction-arrow" aria-hidden="true" data-icon="reaction"></div>
+            <div class="mol-card product-panel">
+              <div class="mol-caption"><span class="series-dot red"></span><span data-i18n="product">取代后</span><span class="formula" id="product-formula"></span></div>
+              <div class="molecule" id="product-structure" aria-label="Product structure"></div>
+            </div>
+          </div>
+          <div class="structure-inputs">
+            <div class="site-control"><label for="site-select" class="field-label" data-i18n="site">取代位点</label><select id="site-select"></select></div>
+            <fieldset class="halogen-control"><legend class="field-label" data-i18n="halogen">引入卤素</legend><div class="halogens">
+              <button data-halogen="F" type="button" aria-pressed="false">F</button><button data-halogen="Cl" type="button" aria-pressed="true">Cl</button><button data-halogen="Br" type="button" aria-pressed="false">Br</button><button data-halogen="I" type="button" aria-pressed="false">I</button>
+            </div></fieldset>
+          </div>
+          <div class="molecule-footer"><p><span data-icon="pointer"></span><span data-i18n="siteHint">点击母体结构中的碳原子也可选择位点。</span></p><button type="button" id="copy-product" class="small-action" disabled><span data-icon="copy"></span><span data-i18n="copyProduct">复制产物 SMILES</span></button></div>
+        </section>
+
+        <section class="card conditions-card" aria-labelledby="conditions-title">
+          <div class="card-heading"><div class="section-icon" data-icon="sliders"></div><h2 id="conditions-title" data-i18n="conditions">实验条件</h2></div>
+          <fieldset class="process-field"><legend class="field-label" data-i18n="process">UV 体系</legend><div class="systems">
+            <button type="button" data-system="UV" aria-pressed="true">UV</button><button type="button" data-system="UV/H2O2" aria-pressed="false">UV/H₂O₂</button><button type="button" data-system="UV/PDS" aria-pressed="false">UV/PDS</button>
+          </div></fieldset>
+          <div class="fields-grid">
+            <div class="numeric-field"><label for="ph">pH</label><div class="unit-input"><input id="ph" type="number" min="0" max="14" step="any" value="7" required></div></div>
+            <div class="numeric-field"><label for="wavelength" data-i18n="wavelength">波长</label><div class="unit-input"><input id="wavelength" type="number" min="0" step="any" value="254" required><span>nm</span></div></div>
+            <div class="numeric-field"><label for="concentration" data-i18n="concentration">底物初始浓度</label><div class="unit-input"><input id="concentration" type="number" min="0" step="any" value="2" required><span>µM</span></div></div>
+            <div class="numeric-field" id="dose-field" hidden><label for="oxidant" id="dose-label" data-i18n="oxidant">氧化剂剂量</label><div class="unit-input"><input id="oxidant" type="number" min="0" step="any" value="0" disabled><span>mM</span></div></div>
+          </div>
+          <details id="light-details" class="advanced">
+            <summary><span data-icon="sun"></span><span data-i18n="lightDetails">光源与光程</span><span class="summary-tag" data-i18n="optional">选填</span><span class="summary-chevron" data-icon="chevron"></span></summary>
+            <div class="fields-grid advanced-fields">
+              <div class="numeric-field"><label for="irradiance" data-i18n="irradiance">辐照度</label><div class="unit-input"><input id="irradiance" type="number" step="any" min="0" placeholder="—"><span>mW/cm²</span></div></div>
+              <div class="numeric-field"><label for="optical-path" data-i18n="path">有效光程</label><div class="unit-input"><input id="optical-path" type="number" step="any" min="0" placeholder="—"><span>cm</span></div></div>
+              <div class="numeric-field"><label for="spectrum" data-i18n="spectrum">光谱类别</label><select id="spectrum"><option value="narrow_or_recorded_uv" data-i18n="specNarrow">窄谱 / 已记录</option><option value="unknown" data-i18n="specUnknown">未知</option><option value="user365_group" data-i18n="specLegacy">原库 365 nm 组</option></select></div>
+            </div>
+          </details>
+          <p id="conditions-message" class="field-message" role="status" hidden></p>
+        </section>
+      </div>
+
+      <aside class="result-column">
+        <section class="card results-card" aria-labelledby="result-title">
+          <div class="result-hero">
+            <div class="result-heading"><div class="on-dark-icon" data-icon="activity"></div><h2 id="result-title" data-i18n="results">预测结果</h2></div>
+            <div class="result-kicker" data-i18n="relative">速率比 · 取代后 / 母体</div>
+            <div class="ratio-line"><div class="ratio-number"><span id="rate-ratio">—</span><span class="mult-sign">×</span></div><span id="direction" class="direction waiting" aria-live="polite">—</span></div>
+            <p id="ratio-narrative" class="result-narrative" aria-live="polite" data-i18n="loading">正在载入化学引擎…</p>
+          </div>
+          <div class="result-inner">
+            <div class="rate-header"><h3 data-i18n="absolute">预测消失速率常数</h3><span class="rate-unit"><i>k</i><sub>obs</sub> · min⁻¹</span></div>
+            <div class="rate-row"><span class="rate-name"><i class="series-dot blue"></i><span data-i18n="parent">母体</span></span><strong id="parent-k">—</strong></div>
+            <div class="rate-row"><span class="rate-name"><i class="series-dot red"></i><span data-i18n="product">取代后</span></span><strong id="product-k">—</strong></div>
+            <div class="curve-section"><div class="curve-title"><h3 data-i18n="curves">预测衰减曲线</h3><span>C / C₀</span></div>
+              <div id="decay-chart" role="img" aria-label="Pseudo-first-order decay"></div>
+              <div class="chart-footer"><span data-i18n="modelCurve">按一级动力学计算</span><span data-i18n="time">时间（min）</span></div>
+            </div>
+            <div class="model-line"><span data-icon="layers"></span><span data-i18n="inferenceModel">当前模型</span><strong id="result-model">—</strong></div>
+            <div id="result-notes" class="result-notes" hidden></div>
+            <button id="download-result" type="button" class="export-btn" disabled><span data-icon="download"></span><span data-i18n="export">导出预测 CSV</span></button>
+          </div>
+        </section>
+        <details class="card reference-card" id="reference-card">
+          <summary><span data-icon="anchor"></span><span data-i18n="reference">用母体实测值校准</span><span class="summary-chevron" data-icon="chevron"></span></summary>
+          <div class="reference-body">
+            <label for="reference-rate" class="field-label" data-i18n="refLabel">同工况母体实测 kobs</label>
+            <div class="unit-input"><input id="reference-rate" type="number" min="0" step="any" placeholder="—"><span>min⁻¹</span></div>
+            <p data-i18n="refHint">用实测母体速率乘以预测倍数，估算取代后的速率。</p>
+            <div id="reference-output" role="status"></div>
+          </div>
+        </details>
+      </aside>
+    </div>
+    <footer><span class="footer-brand">PhotoShift</span><span class="privacy"><span data-icon="shield"></span><span data-i18n="privacy">结构与预测均在当前浏览器中处理。</span></span></footer>
+  </main>
+  <dialog id="model-dialog" aria-labelledby="about-title"><div class="dialog-inner">
+    <div class="dialog-heading"><div class="section-icon" data-icon="layers"></div><h2 id="about-title" data-i18n="modelInfo">模型与验证</h2><button type="button" id="close-model" class="icon-button"><span data-icon="close"></span></button></div>
+    <div id="model-copy"></div>
+    <a id="dialog-source" href="./photoshift-source.zip" download class="source-link"><span data-icon="code"></span><span data-i18n="sourceComplete">下载完整源代码</span></a>
+  </div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript>PhotoShift requires JavaScript and WebAssembly for local molecular modeling.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+
