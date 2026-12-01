@@ -186,5 +186,6 @@ dialog::backdrop{background:#152b4199}
 .evidence-contribute{background:transparent;border:0;padding:5px 0 1px;margin:5px 0 0 14px;cursor:pointer}
 .contribute-copy{line-height:1.65}.contribute-copy ol{padding-left:1.3rem}.contribute-copy li+li{margin-top:6px}
 .contribute-copy .contribute-review{color:#526577;font-size:.9rem}
-.contribute-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.contribute-actions a{text-decoration:none}
+.contribute-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.contribute-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 
