@@ -100,6 +100,17 @@
             <div class="ratio-line"><div class="ratio-number"><span id="rate-ratio">—</span><span class="mult-sign">×</span></div><span id="direction" class="direction waiting" aria-live="polite">—</span></div>
             <p id="ratio-narrative" class="result-narrative" aria-live="polite" data-i18n="loading">正在载入化学引擎…</p>
           </div>
+          <section id="evidence-panel" class="evidence-panel" data-state="idle" aria-labelledby="evidence-title">
+            <div class="evidence-titles" aria-live="polite" aria-atomic="true">
+              <span class="evidence-rule" aria-hidden="true"></span>
+              <div><h3 id="evidence-title" data-i18n="evidenceIdle">文献实测对照</h3>
+                <p id="evidence-text" data-i18n="evidenceIdleText">生成预测后，可查看这对结构与输入工况的文献匹配情况。</p>
+                <p id="evidence-measurement" hidden></p>
+                <a id="evidence-source" class="evidence-source" target="_blank" rel="noopener noreferrer" hidden></a>
+              </div>
+            </div>
+            <button type="button" id="open-contribute" class="evidence-contribute" data-i18n="contribute">贡献实测数据</button>
+          </section>
           <div class="result-inner">
             <div class="rate-header"><h3 data-i18n="absolute">预测消失速率常数</h3><span class="rate-unit"><i>k</i><sub>obs</sub> · min⁻¹</span></div>
             <div class="rate-row"><span class="rate-name"><i class="series-dot blue"></i><span data-i18n="parent">母体</span></span><strong id="parent-k">—</strong></div>
@@ -130,6 +141,16 @@
     <div class="dialog-heading"><div class="section-icon" data-icon="layers"></div><h2 id="about-title" data-i18n="modelInfo">模型与验证</h2><button type="button" id="close-model" class="icon-button"><span data-icon="close"></span></button></div>
     <div id="model-copy"></div>
     <a id="dialog-source" href="./photoshift-source.zip" download class="source-link"><span data-icon="code"></span><span data-i18n="sourceComplete">下载完整源代码</span></a>
+  </div></dialog>
+  <dialog id="contribute-dialog" aria-labelledby="contribute-title"><div class="dialog-inner">
+    <div class="dialog-heading"><div class="section-icon" data-icon="book"></div><h2 id="contribute-title" data-i18n="contribute">贡献实测数据</h2><button type="button" id="close-contribute" class="icon-button" aria-label="关闭"><span data-icon="close"></span></button></div>
+    <div class="contribute-copy">
+      <p data-i18n="contributeIntro">欢迎补充文献中的实测值，也欢迎分享你有权公开的原创实验数据。</p>
+      <ol><li data-i18n="contribute1">给出母体和取代物的 SMILES、各自的实测速率和原单位。单个化合物的测量也可提交。</li>
+      <li data-i18n="contribute2">填写 UV 体系、波长、pH、底物浓度、氧化剂剂量，并附 DOI 和图表位置，或自有实验编号与测定方法。</li></ol>
+      <p class="contribute-review" data-i18n="contributeReview">模板可免登录下载。通过 GitHub 提交需要登录，提交内容会公开。维护者核对后收录，原创测量会保留其来源标记。</p>
+    </div>
+    <div class="contribute-actions"><a id="contribute-template" class="source-link" href="./measurement-template.csv" download data-i18n="contributeTemplate">下载 CSV 模板</a><a id="contribute-issue" class="primary-btn" href="https://github.com/ruixinji/photoshift/issues/new?template=measurement.yml" target="_blank" rel="noopener noreferrer" data-i18n="contributeSubmit">在 GitHub 提交数据</a></div>
   </div></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <noscript>PhotoShift requires JavaScript and WebAssembly for local molecular modeling.</noscript>

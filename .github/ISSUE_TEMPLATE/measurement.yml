@@ -1,0 +1,48 @@
+name: "Contribute measurements · 贡献实测数据"
+description: "Submit UV time-rate measurements for source and unit review. 提交可公开的 UV 实测数据。"
+title: "[Measurement] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Share only data you have permission to publish. Maintainers review the source, units, conditions and endpoint before adding records to the evidence index. Posting does not change the model.
+        这里的内容将公开。请提交有权公开的数据。维护者会核对来源、单位、工况和端点，再决定是否收录。可附填写好的 PhotoShift CSV 模板。
+  - type: dropdown
+    id: provenance
+    attributes:
+      label: "Data origin · 数据来源"
+      options:
+        - "Previously published · 已发表文献"
+        - "Contributor's own measurements, shared here · 本人愿意公开的实测"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "Citation and location · 文献及定位或自有测量标识"
+      placeholder: "DOI, table/figure and curve; or experiment identifier and original method"
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: "Structures and measured rates · 结构、实测速率和单位"
+      description: "Give the parent SMILES and measured rate. For a comparison, also give the analogue SMILES and its rate at the same conditions. Mark rates fitted from a published curve."
+      placeholder: "Parent SMILES and kobs (s⁻¹, min⁻¹ or h⁻¹); analogue SMILES and kobs; fit or reported value. Fluence coefficients must retain their original units."
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: "Conditions for each measurement · 实验工况"
+      placeholder: "UV, UV/H₂O₂ or UV/PDS; wavelength (nm); pH; substrate concentration (µM); oxidant dose (mM); irradiance (mW/cm²); optical path (cm); matrix and temperature. Mark unreported values."
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: "Public sharing · 公开提交"
+      options:
+        - label: "I have permission to share these measurements publicly. 我有权公开所提交的数据。"
+          required: true
+

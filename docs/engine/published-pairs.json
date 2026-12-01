@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "sources": {
+    "Peng2022": {
+      "label": "Peng et al. (2022)",
+      "doi": "10.1021/acsomega.1c06001",
+      "locator": "Supporting Information, p. S8, Figure S5(b,c)",
+      "method": "refit"
+    },
+    "Juretic2014": {
+      "label": "Juretić et al. (2014)",
+      "doi": "10.1007/s11270-014-2143-2",
+      "locator": "Table 2 and Supporting Information, Table S1",
+      "method": "reported"
+    },
+    "Liu2020": {
+      "label": "Liu et al. (2020)",
+      "doi": "10.1039/c9ra10401a",
+      "locator": "Section 3.1 and Figure 1",
+      "method": "reported"
+    }
+  },
+  "groups": [
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 11.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 10.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.343629344
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.268882175
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.782477341
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 11.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 105.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.798927614
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.540834846
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.676950998
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 11.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 200.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.568965517
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.564792176
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.992665037
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 3.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 10.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.448398577
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.386503067
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.86196319
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 3.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 105.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.842553191
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.716094033
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.849909584
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 3.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 200.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.435661765
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.354790419
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.814371257
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 7.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 10.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.588235294
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.441176471
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.75
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 7.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 105.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.861830743
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.678911565
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.787755102
+        ]
+      ]
+    },
+    {
+      "source": "Juretic2014",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 7.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 1000.0,
+        "oxidantMm": 200.0,
+        "irradianceMwCm2": 6.72533156,
+        "pathCm": 3.9,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          0.681020734
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Br",
+          0.578590786
+        ],
+        [
+          "Oc1ccccc1F",
+          "Oc1ccccc1Cl",
+          0.849593496
+        ]
+      ]
+    },
+    {
+      "source": "Liu2020",
+      "conditions": {
+        "system": "UV/H2O2",
+        "pH": 7.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 10.0,
+        "oxidantMm": 0.5,
+        "irradianceMwCm2": 0.128632744,
+        "pathCm": 4.0,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          1.26470588
+        ],
+        [
+          "Oc1cccc(Cl)c1",
+          "Oc1cccc(Br)c1",
+          1.05454545
+        ],
+        [
+          "Oc1ccc(Cl)cc1",
+          "Oc1ccc(Br)cc1",
+          1.05277778
+        ]
+      ]
+    },
+    {
+      "source": "Liu2020",
+      "conditions": {
+        "system": "UV/PDS",
+        "pH": 7.0,
+        "wavelengthNm": 254.0,
+        "concentrationUm": 10.0,
+        "oxidantMm": 0.5,
+        "irradianceMwCm2": 0.128632744,
+        "pathCm": 4.0,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "Oc1ccccc1Cl",
+          "Oc1ccccc1Br",
+          1.36521739
+        ],
+        [
+          "Oc1cccc(Cl)c1",
+          "Oc1cccc(Br)c1",
+          1.10588235
+        ],
+        [
+          "Oc1ccc(Cl)cc1",
+          "Oc1ccc(Br)cc1",
+          1.40414508
+        ]
+      ]
+    },
+    {
+      "source": "Peng2022",
+      "conditions": {
+        "system": "UV",
+        "pH": 7,
+        "wavelengthNm": 254,
+        "concentrationUm": 2,
+        "oxidantMm": 0,
+        "irradianceMwCm2": null,
+        "pathCm": null,
+        "spectrumClass": "narrow_or_recorded_uv"
+      },
+      "pairs": [
+        [
+          "O=C(O)c1ccccc1",
+          "O=C(O)c1ccc(Cl)cc1",
+          3.93518588
+        ]
+      ]
+    }
+  ]
+}

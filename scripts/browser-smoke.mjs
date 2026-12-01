@@ -273,6 +273,83 @@ try {
     await page.keyboard.press('Escape');assert.ok(!(await modal.isVisible()));
     return 'Model and validation documentation opened and closed';
   });
+  await check('evidence_default','默认配对同时列出预测倍率、文献曲线倍率和原始出处',async()=>{
+    await initial();
+    await page.waitForSelector('#evidence-panel[data-state="reported_match"]');
+    assert.match(await page.locator('#evidence-measurement').innerText(),/3\.94/);
+    assert.match(await page.locator('#evidence-text').innerText(),/辐照度.*光程/);
+    assert.equal(await page.locator('#evidence-source').getAttribute('href'),'https://doi.org/10.1021/acsomega.1c06001');
+    const {lines}=await exportResult('文献配对预测.csv');const row=Object.fromEntries(lines[0].map((k,i)=>[k,lines[1][i]]));
+    assert.equal(row.literature_evidence_status,'reported_match');assert.equal(row.literature_method,'refit');
+    close(Number(row.matched_measured_ratio),3.93518588,1e-8,'Observed ratio');
+    close(Number(row.product_parent_ratio),expected.ratio,1e-10,'Unchanged model ratio');
+    return {predicted:Number(row.product_parent_ratio),measured:Number(row.matched_measured_ratio),doi:row.literature_doi};
+  });
+  await check('evidence_exploration','改动工况或卤素后保留预测和导出，撤掉旧的实测倍率',async()=>{
+    await initial();
+    for(const [id,changed,original] of [['ph','8','7'],['wavelength','260','254'],['concentration','3','2']]){
+      await page.locator('#'+id).fill(changed);await values();
+      await page.waitForSelector('#evidence-panel[data-state="no_indexed_match"]');
+      assert.ok(!(await page.locator('#evidence-source').isVisible()));await page.locator('#'+id).fill(original);
+      await page.waitForSelector('#evidence-panel[data-state="reported_match"]');
+    }
+    await page.locator('[data-halogen="Br"]').click();const prediction=await values();
+    await page.waitForSelector('#evidence-panel[data-state="no_indexed_match"]');
+    assert.ok(!(await page.locator('#evidence-measurement').isVisible()));
+    await page.locator('#reference-card summary').click();await page.locator('#reference-rate').fill('0.25');
+    assert.equal(await page.locator('#evidence-panel').getAttribute('data-state'),'no_indexed_match');
+    const {lines}=await exportResult('探索预测.csv');const col=k=>lines[1][lines[0].indexOf(k)];
+    assert.equal(col('literature_evidence_status'),'no_indexed_match');assert.equal(col('matched_measured_ratio'),'');
+    assert.ok(Number(col('product_predicted_kobs_min_1'))>0);
+    await page.locator('#smiles-input').fill('broken input');await ensureCleared();
+    assert.equal(await page.locator('#evidence-panel').getAttribute('data-state'),'idle');
+    return prediction;
+  });
+  await check('evidence_optics','填入文献缺失的光照条件后标记为探索预测',async()=>{
+    await initial();await page.locator('#light-details summary').click();await page.locator('#irradiance').fill('0.8');await values();
+    await page.waitForSelector('#evidence-panel[data-state="optics_unmatched"]');
+    assert.match(await page.locator('#evidence-text').innerText(),/辐照度/);
+    assert.ok(!(await page.locator('#evidence-measurement').isVisible()));
+    await page.locator('#language-toggle').click();assert.match(await page.locator('#evidence-title').innerText(),/Exploratory/);
+    await page.locator('#language-toggle').click();await page.locator('#irradiance').fill('');
+    await page.waitForSelector('#evidence-panel[data-state="reported_match"]');return 'Optics, language and reset';
+  });
+  await check('evidence_index','核验三个来源的全部时间速率配对和反向倍率',async()=>{
+    await initial();
+    return await page.evaluate(async()=>{
+      const {loadPublishedPairs,matchEvidence}=await import('./engine/evidence.js');const {loadChemistry}=await import('./engine/chem.js');
+      const [idx,chem]=await Promise.all([loadPublishedPairs(),loadChemistry()]);let count=0;
+      for(const group of idx.groups)for(const [left,right,measured] of group.pairs){
+        const a=chem.analyze(left).canonicalSmiles,b=chem.analyze(right).canonicalSmiles;
+        const f=matchEvidence(idx,a,b,group.conditions),r=matchEvidence(idx,b,a,group.conditions);
+        if(f.status!=='reported_match'||r.status!=='reported_match'||Math.abs(f.observedRatio-measured)>1e-9||Math.abs(f.observedRatio*r.observedRatio-1)>1e-8)throw Error('Index mismatch '+group.source);
+        count++;
+      }
+      if(count!==34||idx.groups.length!==12||Object.keys(idx.sources).length!==3)throw Error('Unexpected evidence coverage');
+      const full=idx.groups.find(g=>g.conditions.pathCm!=null);const [a,b]=full.pairs[0];
+      if(matchEvidence(idx,a,b,{...full.conditions,pathCm:null}).status!=='optics_unmatched')throw Error('Unreported optical input matched as exact');
+      return {comparisons:count,conditions:idx.groups.length,sources:Object.keys(idx.sources).length};
+    });
+  });
+  await check('measurement_contribution','公开贡献表、免登录模板、中英文和键盘关闭均可用',async()=>{
+    await initial();await page.locator('#open-contribute').click();
+    const modal=page.locator('#contribute-dialog');assert.ok(await modal.isVisible());assert.match(await modal.innerText(),/会公开/);
+    const link=await modal.locator('#contribute-issue').getAttribute('href');
+    assert.equal(link,'https://github.com/ruixinji/photoshift/issues/new?template=measurement.yml');
+    const dl=page.waitForEvent('download');await modal.locator('#contribute-template').click();const f=await dl;
+    assert.equal(f.suggestedFilename(),'measurement-template.csv');const saved=join(out,'measurement-template.csv');await f.saveAs(saved);
+    const cols=(await readFile(saved,'utf8')).trim().split(',');
+    for(const k of ['source_type','parent_measured_rate','analogue_measured_rate','parent_rate_unit','endpoint_type','oxidant_mM','irradiance_mW_cm2','optical_path_cm'])assert.ok(cols.includes(k));
+    await page.keyboard.press('Escape');assert.ok(!await modal.isVisible());
+    await page.locator('#language-toggle').click();await page.locator('#open-contribute').click();assert.match(await modal.innerText(),/public GitHub issue/);
+    await modal.locator('#close-contribute').click();await page.locator('#language-toggle').click();return {templateFields:cols.length,link};
+  });
+  await check('evidence_unavailable','文献索引不可读时仍保留预测并单独提示',async()=>{
+    const route='**/engine/published-pairs.json';
+    await page.route(route,r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
+    try{await initial();await page.waitForSelector('#evidence-panel[data-state="unavailable"]');return await values();}
+    finally{await page.unroute(route);}
+  });
   await check('source_download','下载链接提供可自托管的源代码、模型、运行时与许可证',async()=>{
     await initial();const href=await page.locator('#source-download').getAttribute('href');
     const response=await ctx.request.get(new URL(href,url).href);
@@ -284,7 +361,7 @@ try {
       const n=payload.readUInt16LE(cursor+28), extra=payload.readUInt16LE(cursor+30), comment=payload.readUInt16LE(cursor+32);
       names.push(payload.toString('utf8',cursor+46,cursor+46+n));cursor+=46+n+extra+comment;
     }
-    for(const required of ['index.html','app.js','chem.js','model.js','fixed20.json','structure2d.json','RDKit_minimal.wasm']) {
+    for(const required of ['index.html','app.js','chem.js','model.js','evidence.js','published-pairs.json','measurement-template.csv','measurement.yml','fixed20.json','structure2d.json','RDKit_minimal.wasm']) {
       assert.ok(names.some(n=>n.split('/').at(-1)===required),'Source archive is missing '+required);
     }
     assert.ok(names.some(n=>/(^|\/)LICENSE(\.(txt|md))?$/i.test(n)),'Missing source code license');

@@ -28,6 +28,12 @@ In the default direct-UV example, para chlorination of benzoic acid at 254 nm, p
 
 ## Models and validation
 
+### Published comparisons and data contributions
+
+The result panel checks both canonical structures against reviewed pairs from the same source at the same UV process, spectrum class, wavelength, pH, substrate concentration and oxidant dose. The index also compares irradiance and optical path when available. The first release of this index contains 34 time-rate comparisons from three papers. A result without a matching comparison keeps its predicted rates and is marked exploratory. A positive match links to the paper and labels the observed ratio separately from the predicted ratio. The index distinguishes values reported directly and ratios obtained by refitting published curves. Its coverage does not represent an exhaustive literature search.
+
+Use **Contribute measurements** in the result panel to download a [blank CSV](docs/measurement-template.csv) or open the [public measurement form](https://github.com/ruixinji/photoshift/issues/new?template=measurement.yml). The workbench sends no molecule, rate or experimental setting to GitHub. A contributor explicitly submits and consents to a public issue. Published measurements and original experiments for public release can both be proposed. Maintainers check provenance, units, matched conditions and endpoints before adding evidence. Submissions do not change the deployed models.
+
 Two exported CatBoost models predict the natural logarithm of the parent-compound disappearance rate. The chosen model scores both endpoints under the same conditions. The numerical input combines six physical fields with process and spectrum categories. Missing optical inputs follow that model's training-time preprocessing. Entering a pH does not set molecular protonation.
 
 | Model | When used | Evaluation |

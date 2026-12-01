@@ -1,5 +1,6 @@
 import { loadChemistry } from "./engine/chem.js";
 import { loadPredictor } from "./engine/model.js";
+import { loadPublishedPairs, matchEvidence } from "./engine/evidence.js";
 import { translate, modelAbout } from "./language.js";
 import { icon } from "./icons.js";
 
@@ -13,6 +14,7 @@ let language="zh";
 try { const saved=localStorage.getItem("photoshift.language"); if(saved==="en")language=saved; } catch { /* Storage is optional. */ }
 const t=(key,values)=>translate(language,key,values);
 const state={ chem:null, predictor:null, parent:null, product:null, site:"", element:"Cl", system:"UV", conditions:null, result:null,
+  literature:null, literatureState:"loading", evidence:null,
   message:"loading", dirty:false, loading:true, example:"benzoate", doseCache:{"UV/H2O2":"0.5","UV/PDS":"0.5"}, reportedWavelength:"254" };
 const fieldNames={pH:"pH",wavelengthNm:"wavelength",concentrationUm:"concentration",oxidantMm:"oxidant",irradianceMwCm2:"irradiance",pathCm:"path"};
 const rateText=value=>value<1e-4||value>=1e4?value.toExponential(4):String(Number(value.toPrecision(5)));
@@ -45,6 +47,7 @@ function updateLanguage(){
   text("language-name",language==="zh"?"EN":"中文");
   $("language-toggle").setAttribute("aria-label",language==="zh"?"Switch to English":"切换至中文");
   $("close-model").setAttribute("aria-label",t("close"));
+  $("close-contribute").setAttribute("aria-label",t("close"));
   $("parent-structure").setAttribute("aria-label",t("parent"));
   $("product-structure").setAttribute("aria-label",t("product"));
   $("decay-chart").setAttribute("aria-label",t("curves"));
@@ -208,6 +211,40 @@ function measured(){
   if(!field.value.trim()&&!field.validity.badInput)return null;
   const n=field.valueAsNumber;return Number.isFinite(n)&&n>0?n:NaN;
 }
+function renderEvidence(result, conditions){
+  let entry = {status:"idle"};
+  if(result){
+    entry = state.literature
+      ? matchEvidence(state.literature, state.parent.canonicalSmiles, state.product.canonicalSmiles, conditions)
+      : {status:state.literatureState};
+  }
+  state.evidence = entry;
+  const keys = {
+    idle:["evidenceIdle","evidenceIdleText"], loading:["evidenceChecking","evidenceCheckingText"],
+    unavailable:["evidenceUnavailable","evidenceUnavailableText"],
+    no_indexed_match:["evidenceExploratory","evidenceNoneText"], optics_unmatched:["evidenceExploratory","evidencePartialText"],
+    reported_match:["evidenceMatch","evidenceMatchText"]
+  };
+  const [heading,copy] = keys[entry.status];
+  const list = fields => fields.map(key=>t(fieldNames[key])).join(language==="zh"?"、":" and ");
+  let detail = t(copy,{fields:list(entry.differences || [])});
+  if(entry.unreportedOptics?.length){
+    detail += (language==="zh"?"":" ")+t("evidenceMissingOptics",{fields:list(entry.unreportedOptics)});
+  }
+  $("evidence-panel").dataset.state=entry.status;
+  text("evidence-title",t(heading));text("evidence-text",detail);
+  const measuredText=$("evidence-measurement");
+  measuredText.hidden=entry.observedRatio==null;
+  measuredText.textContent=measuredText.hidden?"":t(entry.source.method==="refit"?"evidenceRefit":"evidenceObserved",{ratio:ratioText(entry.observedRatio)});
+  const citation=$("evidence-source");
+  citation.hidden=!entry.source;
+  if(entry.source){
+    citation.href="https://doi.org/"+entry.source.doi;
+    citation.textContent=entry.source.label+" · "+entry.source.locator;
+  }else{
+    citation.removeAttribute("href");citation.textContent="";
+  }
+}
 function renderReference(){
   const n=measured(),el=$("reference-output");el.textContent="";el.classList.remove("error");$("reference-rate").removeAttribute("aria-invalid");
   if(n===null)return;
@@ -240,6 +277,7 @@ function refresh(){
   if(r){narrative=trend==="faster"?"fastText":trend==="slower"?"slowText":"sameText";}
   text("ratio-narrative",t(narrative,{n:r?percentText(Math.abs(r.ratio-1)*100):""}));
   chart(r?.parentK,r?.productK);renderNotes(r);renderReference();
+  renderEvidence(r,c);
   $("download-result").disabled=!r;
 }
 function csvText(value){
@@ -249,13 +287,17 @@ function downloadCSV(){
   if(!state.result||!state.conditions)return;
   const r=state.result,c=state.conditions,site=state.parent.sites.find(x=>x.key===state.site),ref=measured();
   const modelName=r.modelId==="fixed20"?"nonhalogen_aromatic_CatBoost_fixed20":"CatBoost_2D_Morgan512";
-  const row={version:"1.0.0",model_id:r.modelId,model:modelName,parent_smiles:state.parent.canonicalSmiles,product_smiles:state.product.canonicalSmiles,
+  const row={version:"1.1.0",model_id:r.modelId,model:modelName,parent_smiles:state.parent.canonicalSmiles,product_smiles:state.product.canonicalSmiles,
     site_atom_index_0based:site.atomIndex,leaving:site.leaving,substituent:state.element,system:c.system,pH:c.pH,wavelength_nm:c.wavelengthNm,
     substrate_uM:c.concentrationUm,oxidant_mM:c.oxidantMm,irradiance_mW_cm2:c.irradianceMwCm2,optical_path_cm:c.pathCm,spectrum_class:c.spectrumClass,
     parent_predicted_kobs_min_1:r.parentK,product_predicted_kobs_min_1:r.productK,product_parent_ratio:r.ratio,log_ratio:r.logRatio,
     predicted_direction:r.logRatio>0?"faster":r.logRatio<0?"slower":"same",measured_parent_kobs_min_1:Number.isFinite(ref)?ref:"",
     anchored_product_kobs_min_1:Number.isFinite(ref)&&Number.isFinite(ref*r.ratio)?ref*r.ratio:"",
     imputed_conditions:r.missingConditions.join("|"),conditions_outside_range:r.outsideConditions.join("|"),
+    literature_evidence_status:state.evidence.status,literature_doi:state.evidence.source?.doi??"",
+    literature_locator:state.evidence.source?.locator??"",matched_measured_ratio:state.evidence.observedRatio??"",
+    literature_method:state.evidence.source?.method??"",optics_not_matched:(state.evidence.differences||[]).join("|"),
+    optics_unreported_by_index:(state.evidence.unreportedOptics||[]).join("|"),
     outside_spectrum_coverage:r.spectrumCombinationOutside,clipped_parent_descriptors:r.clippedParentDescriptors.join("|"),
     clipped_product_descriptors:r.clippedProductDescriptors.join("|"),structure_warnings:[...new Set([...(state.parent.warnings??[]),...(state.product.warnings??[])])].join("|")};
   const blob=new Blob(["\ufeff",Object.keys(row).map(csvText).join(","),"\r\n",Object.values(row).map(csvText).join(","),"\r\n"],{type:"text/csv;charset=utf-8;"});
@@ -271,6 +313,9 @@ $("language-toggle").addEventListener("click",()=>{language=language==="zh"?"en"
 $("open-model").addEventListener("click",()=>{$("model-dialog").showModal();});
 $("close-model").addEventListener("click",()=>{$("model-dialog").close();});
 $("model-dialog").addEventListener("click",e=>{if(e.target===$("model-dialog"))$("model-dialog").close();});
+$("open-contribute").addEventListener("click",()=>{$("contribute-dialog").showModal();});
+$("close-contribute").addEventListener("click",()=>{$("contribute-dialog").close();});
+$("contribute-dialog").addEventListener("click",e=>{if(e.target===$("contribute-dialog"))$("contribute-dialog").close();});
 $("example-select").addEventListener("change",e=>applyExample(e.target.value));
 $("structure-form").addEventListener("submit",event=>{event.preventDefault();markCustom();parseParent();});
 $("smiles-input").addEventListener("input",()=>{
@@ -299,6 +344,11 @@ $("copy-product").addEventListener("click",async()=>{
 });
 if(window.ResizeObserver){new ResizeObserver(()=>{if(state.result)chart(state.result.parentK,state.result.productK);}).observe($("decay-chart"));}
 updateLanguage();$("parse-smiles").disabled=true;
+loadPublishedPairs().then(index=>{
+  state.literature=index;state.literatureState="ready";renderEvidence(state.result,state.conditions);
+}).catch(()=>{
+  state.literatureState="unavailable";renderEvidence(state.result,state.conditions);
+});
 try{
   const [chem,predictor]=await Promise.all([loadChemistry(),loadPredictor()]);
   state.chem=chem;state.predictor=predictor;state.loading=false;$("parse-smiles").disabled=false;
